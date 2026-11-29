@@ -24,9 +24,9 @@ class LMC2Extinction(BaseMCExtinction):
     """
 
     NAME = "LMC2"
-    A_PARS = (1.6177, -0.2814, -0.0507, 0.0421, 0.0044)
-    B_PARS = (-2.8298, 1.8610, 0.4174, 0.0421, 0.0044)
-    GAMMA = 0.1856
-    RV_DEFAULT = 2.76          # reproduces the G03 LMC2 average (reduced chi2 = 1.1)
+    A_PARS = (0.27302, 0.094287, 0.1456, 0.13232, -0.037427)
+    B_PARS = (0.9201, 0.81244, -0.12546, 0.13232, -0.037427)
+    GAMMA = 0.17874
+    RV_DEFAULT = 2.76          # nominal R(V) of the G03 LMC2 average (fit quality: paper Table 2)
     X_RANGE = (0.3, 8.7)
     RV_RANGE = (1.68, 3.41)

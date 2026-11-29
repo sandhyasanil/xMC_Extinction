@@ -22,10 +22,10 @@ class LMCExtinction(BaseMCExtinction):
 
     NAME = "LMC"
     #        a1       a2       a3       fa1      fa2
-    A_PARS = (1.4358, -0.2311, -0.0226, 0.0787, -0.0125)
+    A_PARS = (2.7468, -0.51496, -0.79588, 0.16752, -0.057524)
     #        b1       b2       b3       fb1      fb2
-    B_PARS = (-3.4221, 1.9297, 1.1886, 0.0787, -0.0125)
-    GAMMA = 0.3309
+    B_PARS = (-7.8745, 2.8705, 3.9983, 0.16752, -0.057524)
+    GAMMA = 0.37536
     RV_DEFAULT = 3.41
     X_RANGE = (0.3, 8.7)
     RV_RANGE = (3.15, 3.96)      # range actually spanned by the LMC sample

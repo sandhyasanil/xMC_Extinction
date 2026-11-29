@@ -1,32 +1,25 @@
 # xMC_Extinction
 
-Analytic, R(V)-dependent extinction curves for **SMC**, **LMC** and **LMC2 (LMC
-supershell)** dust, from the far-ultraviolet to the near-infrared, in the
-functional form of Cardelli, Clayton & Mathis (1989, CCM).
+Analytic, R(V)-dependent extinction curves for **SMC**, **LMC** and **LMC2 (LMC supershell)** dust, from the far-ultraviolet
+to the near-infrared, in the functional form of Cardelli, Clayton & Mathis (1989, CCM).
 
-The standard Magellanic Cloud extinction curves (Gordon et al. 2003, 2024) are
-parameterised with FM90, which is defined only in the ultraviolet, so they exist
-as *fixed templates*: they can be adopted, but not fitted to a new sightline.
-This package provides continuous curves over 1250–22000 Å in which R(V) acts as
-a single shape parameter, so that a Magellanic-type curve can be fitted to an
-individual sightline.
+The standard Magellanic Cloud extinction curves (Gordon et al. 2003, 2024) are parameterised with FM90, which is defined
+only in the ultraviolet. They therefore exist as *fixed templates*: they can be adopted, but not fitted to a new sightline.
+This package gives continuous curves in which R(V) acts as a single shape parameter. The curves are a calibrated
+interpolation between the published average curves, consistent with the individual sightlines they were built from. The
+R(V) dependence holds only within each family's calibrated R(V) range.
 
-Accompanying paper: Sanil Kumar & Khaire (2026) (in preparation).
+Accompanying paper: Sandhya & Khaire (2026), MNRAS (submitted). Software archive: Zenodo DOI (to be added at release).
 
 ---
 
 ## Installation
-
-No installation is required. Clone the repository and work inside it:
 
 ```bash
 git clone https://github.com/sandhyasanil/xMC_Extinction.git
 cd xMC_Extinction
 pip install -r requirements.txt
 ```
-
-Dependencies: `numpy`, `scipy`, `matplotlib`, `pandas`.
-`astropy` is optional (only if you want to pass `Quantity` inputs).
 
 ---
 
@@ -36,80 +29,31 @@ Dependencies: `numpy`, `scipy`, `matplotlib`, `pandas`.
 import numpy as np
 from SMC import SMCExtinction
 
-x = np.linspace(0.3, 8.7, 500)              # wavenumber, micron^-1
-curve = SMCExtinction(x, rv=3.1)            # A(lambda)/A(V)
-axav  = curve.evaluate()
+x = np.linspace(0.455, 8.0, 500)            # wavenumber, micron^-1
+axav = SMCExtinction(x, rv=3.02).evaluate() # A(lambda)/A(V)
 ```
 
-Bare arrays are interpreted as inverse microns. An astropy `Quantity` with
-length or wavenumber units is also accepted:
-
-```python
-import astropy.units as u
-SMCExtinction(np.linspace(1250, 22000, 500) * u.AA, rv=3.1).evaluate()
-```
-
-A class method is available if you do not want to build an object:
-
-```python
-SMCExtinction.axav(x, rv=3.1)
-```
-
-`python examples/sample.py` plots all three families.
+Bare arrays are read as inverse microns; an astropy `Quantity` with length or wavenumber units is also accepted.
 
 ---
 
 ## The three curves
 
-| class | file | default R(V) | R(V) range calibrated | notes |
-|---|---|---|---|---|
-| `SMCExtinction`  | `SMC.py`  | 3.02 | 2.0 – 5.2 | 16 steep/bumpless sightlines, Gordon et al. (2024) |
-| `LMCExtinction`  | `LMC.py`  | 3.41 | 2.8 – 4.0 | 9 sightlines, Gordon et al. (2003) |
-| `LMC2Extinction` | `LMC2.py` | 2.76 | 1.7 – 3.5 | 8 supershell sightlines, Gordon et al. (2003) |
+| class | default R(V) | calibrated R(V) range | calibration sample |
+|---|---|---|---|
+| `SMCExtinction` | 3.02 | 2.0–5.6 | 15 steep (bumpless) sightlines, Gordon et al. (2024) |
+| `LMCExtinction` | 3.41 | 3.15–3.96 | 9 sightlines, Gordon et al. (2003) |
+| `LMC2Extinction` | 2.76 | 1.68–3.41 | 8 supershell sightlines, Gordon et al. (2003) |
 
-The default R(V) of each class is the value at which it reproduces the
-corresponding *published average curve*, not the nominal R(V) of some other
-sample. For the SMC that value, 3.02, is also the R(V) quoted by Gordon et al.
-(2024) for their SMC Average curve.
-
-**Wavelength range.** 0.455 ≤ x ≤ 8 μm⁻¹ (≈ 1250–22000 Å). The prescription is
-calibrated against data over roughly 3.3–8.6 μm⁻¹ in the ultraviolet; beyond
-x ≈ 8 μm⁻¹ the sightline-to-sightline scatter about the relation becomes
-comparable to the extinction itself, and results there should be treated as
-extrapolation.
-
-**R(V) range.** Use the ranges in the table. The relation is linear in 1/R(V)
-by construction and has no physical content outside the range spanned by the
-calibrating sample.
-
-**What is refitted.** Only the ultraviolet segment (x > 3.3 μm⁻¹)
-differs between families. The near-infrared power law and the optical polynomial
-are the CCM89 Milky Way forms, adopted unchanged; they are shared by all three
-classes and live in `_common.py`.
-
----
-
-## Reproducing the paper
-
-```bash
-python scripts/build_data.py --source "/path/to/MC Extinction Codes and Data"
-python reproduce_paper.py
-```
-
-The first command converts the original Excel analysis tree into flat CSV files
-under `data/` (run once; the CSVs are committed, so most users can skip it).
-The second regenerates every table and figure:
-
-| stage | what it does | output |
-|---|---|---|
-| `models` | continuity and self-consistency checks | console (all must PASS) |
-| `averages` | fits to the published average curves | `results/table1_*`, `table2_*` |
-| `fixed_rv` | goodness of fit at the published R(V), **zero free parameters** | `results/fixed_rv_chi2*.csv`, `figures/fixed_rv_chi2.png` |
-| `recovery` | R(V) from the full curve vs UV-only vs optical-only, plus the Milky Way null model | `results/rv_recovery*.csv`, `figures/rv_recovery.png` |
-| `residuals` | residual versus wavelength | `results/residual_profiles.csv`, `figures/residuals_vs_wavelength.png` |
-| `tables` | every table as CSV and LaTeX | `results/table*.csv`, `results/table*.tex` |
-
-Run a single stage with `python reproduce_paper.py --stage fixed_rv`.
+- **Wavelength range.** Calibrated for 3.3 < x ≤ 8 µm⁻¹ in the UV. Below x = 3.3 the curves are the CCM89
+  Milky Way optical and NIR forms, unchanged. For the SMC, the calibrating data constrain A(λ)/A(V) only to the
+  J band (5 sightlines keep J), and longer wavelengths are CCM. x > 8 µm⁻¹ is an extrapolation.
+- **R(V) range.** Use only the calibrated ranges. The LMC range is narrow, so the LMC curve is close to a fixed template
+  with a small R(V) adjustment.
+- **Uncertainties.** Leave-one-out calibration uncertainty in fitted R(V): SMC 4.8 %, LMC 4.5 %,
+  LMC2 4.2 %. Sightline scatter about the curves (16–84 % half-width of A/A(V)) at x = 4 and 8: SMC
+  0.21 and 0.68, LMC 0.11 and 0.63, LMC2
+  0.20 and 0.45.
 
 ---
 
@@ -117,22 +61,20 @@ Run a single stage with `python reproduce_paper.py --stage fixed_rv`.
 
 | file | origin |
 |---|---|
+| SMC sightlines | Gordon et al. (2024) foreground-corrected curves (Zenodo 11187458). Converted to A(λ)/A(V) with the photometric R(V); rows with NPTS = 0 removed (12.9 % of points); measurement-only uncertainties; points with fractional uncertainty above 30 % removed. MR12 Star 9 is not used (its R(V) = 2.92 ± 1.90 is unconstrained). |
 | `data/smc_average_g24.csv` | SMC Average curve, Gordon et al. (2024) |
-| `data/smc_sightlines/*.csv` | Gordon et al. (2024) extinction curves (Zenodo 11187458), converted to A(x)/A(V) and quality-cut at 15 per cent fractional uncertainty. The cut removes the J, H and K photometry, whose fractional errors are large. Sightline MR12 Star 09 data is binned to a resolution of 10 Å. |
-| `data/lmc_average_g03.csv`, `data/lmc2_average_g03.csv` | Gordon et al. (2003), Tables 4 and 5 |
-| `data/lmc_sightlines/*.csv`, `data/lmc2_sightlines/*.csv` | **digitised from the figures of Gordon et al. (2003)**; no uncertainties are available, so these fits are unweighted |
-| `data/*_published_rv.csv` | R(V) from Gordon et al. (2003) (χ² fit of the RIJHK extinction to Rieke & Lebofsky 1985) and Gordon et al. (2024) |
+| LMC and LMC2 averages | Gordon et al. (2003) Table 4. Their published LMC and LMC2 uncertainty columns are identical, so the fits use uncertainties from the sightline scatter. The LMC K and LMC2 H points are not used in the full-curve χ². |
+| `data/lmc_sightlines/*.csv`, `data/lmc2_sightlines/*.csv` | **digitised from the figures of Gordon et al. (2003)** (mean residual against the G03 FM90 fits -0.001 (LMC), +0.009 (LMC2); median RMS 0.11, 0.14). There are no uncertainties, so the fits are unweighted. Sk −69 206 is not used: its digitised curve failed the check against G03's FM90 fit. Sk −69 256 (LMC2) is excluded (R(V) = 0.64). |
+| `data/*_published_rv.csv` | photometric R(V) from Gordon et al. (2003) and Gordon et al. (2024) |
 
 ---
 
 ## Limitations
 
-- The SMC, LMC and LMC2 coefficients were obtained by fitting the average curve and then adjusting the coefficients so that the fitted sightline R(V) values matched the published ones. Their R(V) comparisons are therefore calibration residuals, **not independent validation**.
-- The LMC sample spans only R(V) ≈ 3.15–3.96, which is too narrow to constrain an R(V) dependence.
-- Fitted LMC2 sightline R(V) values are systematically low with respect to the Gordon et al. (2003) photometric scale.
-- Two SMC sightlines (AzV 214, SMC-5 398) are not described by the relation; MR12 Star 09 has an unusual pattern of uncertainties and is thus binned to a resolution of 10 Å for use.
-
----
+- The coefficients are calibrated so that the fitted R(V) of the calibrating sightlines matches their photometric R(V).
+  These comparisons are calibration residuals, not independent validation (see the leave-one-out numbers above and the
+  paper).
+- AzV 214 and SMC 5-398 are not described by the SMC curve.
 
 ## Citation
 
